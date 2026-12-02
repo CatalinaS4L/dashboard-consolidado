@@ -183,6 +183,36 @@ function getRowValue(row, keyName) {
   return actualKey ? row[actualKey].toString().trim() : '';
 }
 
+function matchesUnassignedFilter(row, unassignedVals) {
+  if (!unassignedVals || unassignedVals.length === 0) return true;
+  const trainer = getRowValue(row, 'TRAINER');
+  const supervisor = getRowValue(row, 'SUPERVISOR');
+  const coordinador = getRowValue(row, 'COORDINADOR');
+
+  const noCoord = !coordinador || coordinador === '-' || coordinador.toLowerCase().includes('sin');
+  const noSup = !supervisor || supervisor === '-' || supervisor.toLowerCase().includes('sin');
+  const noTrain = !trainer || trainer === '-' || trainer.toLowerCase().includes('sin');
+
+  return unassignedVals.some(val => {
+    if (val === 'sin_coordinador') return noCoord;
+    if (val === 'sin_supervisor') return noSup;
+    if (val === 'sin_trainer') return noTrain;
+    if (val === 'sin_lider') return noCoord || noSup || noTrain;
+    return false;
+  });
+}
+
+function matchesStatusFilter(row, statusVals) {
+  if (!statusVals || statusVals.length === 0) return true;
+  const statusAgente = getRowValue(row, 'STATUS AGENTE');
+  return statusVals.some(val => {
+    if (val === 'sin_status') {
+      return !statusAgente || statusAgente === '-' || statusAgente.trim() === '';
+    }
+    return statusAgente === val;
+  });
+}
+
 function filterRow(row) {
   const searchVal = document.getElementById('filter-search')?.value.toLowerCase().trim() || '';
   const trainerVals = getMultiSelectValues('ms-trainer');
